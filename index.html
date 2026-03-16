@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#1a1a2e" />
+  <title>SVG Draw</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #1a1a2e;
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      touch-action: none;
+    }
+
+    #toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: #16213e;
+      border-bottom: 1px solid #0f3460;
+      flex-shrink: 0;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    #toolbar::-webkit-scrollbar { display: none; }
+
+    .tool-label {
+      color: #8892b0;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .color-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.15s;
+    }
+
+    .color-btn.active {
+      border-color: #fff;
+      transform: scale(1.2);
+    }
+
+    .sep {
+      width: 1px;
+      height: 24px;
+      background: #0f3460;
+      flex-shrink: 0;
+    }
+
+    input[type=range] {
+      width: 80px;
+      accent-color: #e94560;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: #0f3460;
+      border: none;
+      color: #ccd6f6;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 16px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s;
+    }
+
+    .icon-btn:active { background: #e94560; }
+
+    #canvas-wrap {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+
+    svg#canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+    }
+
+    #size-display {
+      color: #8892b0;
+      font-size: 11px;
+      min-width: 22px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<div id="toolbar">
+  <span class="tool-label">Color</span>
+  <button class="color-btn active" style="background:#e94560" data-color="#e94560"></button>
+  <button class="color-btn" style="background:#64ffda" data-color="#64ffda"></button>
+  <button class="color-btn" style="background:#ccd6f6" data-color="#ccd6f6"></button>
+  <button class="color-btn" style="background:#f8c291" data-color="#f8c291"></button>
+  <button class="color-btn" style="background:#a29bfe" data-color="#a29bfe"></button>
+  <button class="color-btn" style="background:#fdcb6e" data-color="#fdcb6e"></button>
+  <div class="sep"></div>
+  <span class="tool-label">Size</span>
+  <input type="range" id="size-slider" min="2" max="40" value="6" />
+  <span id="size-display">6</span>
+  <div class="sep"></div>
+  <button class="icon-btn" id="eraser-btn" title="Eraser">◻</button>
+  <button class="icon-btn" id="undo-btn" title="Undo">↩</button>
+  <button class="icon-btn" id="clear-btn" title="Clear">🗑</button>
+  <button class="icon-btn" id="save-btn" title="Save">⬇</button>
+</div>
+
+<div id="canvas-wrap">
+  <svg id="canvas" xmlns="http://www.w3.org/2000/svg"></svg>
+</div>
+
+<script>
+  const svg = document.getElementById('canvas');
+  const sizeSlider = document.getElementById('size-slider');
+  const sizeDisplay = document.getElementById('size-display');
+  const eraserBtn = document.getElementById('eraser-btn');
+  const undoBtn = document.getElementById('undo-btn');
+  const clearBtn = document.getElementById('clear-btn');
+  const saveBtn = document.getElementById('save-btn');
+
+  let currentColor = '#e94560';
+  let strokeSize = 6;
+  let isEraser = false;
+  let drawing = false;
+  let currentPath = null;
+  let points = [];
+  const history = [];
+
+  // Color picker
+  document.querySelectorAll('.color-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentColor = btn.dataset.color;
+      isEraser = false;
+      eraserBtn.style.background = '';
+    });
+  });
+
+  // Size slider
+  sizeSlider.addEventListener('input', () => {
+    strokeSize = +sizeSlider.value;
+    sizeDisplay.textContent = strokeSize;
+  });
+
+  // Eraser
+  eraserBtn.addEventListener('click', () => {
+    isEraser = !isEraser;
+    eraserBtn.style.background = isEraser ? '#e94560' : '';
+  });
+
+  // Undo
+  undoBtn.addEventListener('click', () => {
+    if (history.length) {
+      svg.removeChild(history.pop());
+    }
+  });
+
+  // Clear
+  clearBtn.addEventListener('click', () => {
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    history.length = 0;
+  });
+
+  // Save as SVG file
+  saveBtn.addEventListener('click', () => {
+    const w = svg.clientWidth, h = svg.clientHeight;
+    const clone = svg.cloneNode(true);
+    clone.setAttribute('width', w);
+    clone.setAttribute('height', h);
+    clone.insertAdjacentHTML('afterbegin', `<rect width="${w}" height="${h}" fill="#1a1a2e"/>`);
+    const blob = new Blob([clone.outerHTML], { type: 'image/svg+xml' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'drawing.svg';
+    a.click();
+  });
+
+  function getPos(e) {
+    const rect = svg.getBoundingClientRect();
+    const src = e.touches ? e.touches[0] : e;
+    return { x: src.clientX - rect.left, y: src.clientY - rect.top };
+  }
+
+  function startDraw(e) {
+    e.preventDefault();
+    drawing = true;
+    points = [];
+    const pos = getPos(e);
+    points.push(pos);
+
+    currentPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    currentPath.setAttribute('fill', 'none');
+    currentPath.setAttribute('stroke', isEraser ? '#1a1a2e' : currentColor);
+    currentPath.setAttribute('stroke-width', isEraser ? strokeSize * 2 : strokeSize);
+    currentPath.setAttribute('stroke-linecap', 'round');
+    currentPath.setAttribute('stroke-linejoin', 'round');
+    currentPath.setAttribute('d', `M ${pos.x} ${pos.y}`);
+    svg.appendChild(currentPath);
+  }
+
+  function moveDraw(e) {
+    if (!drawing || !currentPath) return;
+    e.preventDefault();
+    const pos = getPos(e);
+    points.push(pos);
+
+    // Smooth curve using quadratic bezier
+    let d = `M ${points[0].x} ${points[0].y}`;
+    for (let i = 1; i < points.length - 1; i++) {
+      const mx = (points[i].x + points[i + 1].x) / 2;
+      const my = (points[i].y + points[i + 1].y) / 2;
+      d += ` Q ${points[i].x} ${points[i].y} ${mx} ${my}`;
+    }
+    const last = points[points.length - 1];
+    d += ` L ${last.x} ${last.y}`;
+    currentPath.setAttribute('d', d);
+  }
+
+  function endDraw(e) {
+    if (!drawing) return;
+    e.preventDefault();
+    drawing = false;
+    if (currentPath) {
+      history.push(currentPath);
+      currentPath = null;
+    }
+  }
+
+  svg.addEventListener('mousedown', startDraw);
+  svg.addEventListener('mousemove', moveDraw);
+  svg.addEventListener('mouseup', endDraw);
+  svg.addEventListener('mouseleave', endDraw);
+
+  svg.addEventListener('touchstart', startDraw, { passive: false });
+  svg.addEventListener('touchmove', moveDraw, { passive: false });
+  svg.addEventListener('touchend', endDraw, { passive: false });
+</script>
+</body>
+</html>
