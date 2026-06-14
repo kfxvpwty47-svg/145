@@ -22,27 +22,27 @@
 
     #toolbar {
       display: flex;
-      align-items: center;
-      gap: 10px;
+      flex-direction: column;
+      gap: 8px;
       padding: 10px 14px;
       background: #16213e;
       border-bottom: 1px solid #0f3460;
       flex-shrink: 0;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
     }
 
-    #toolbar::-webkit-scrollbar { display: none; }
+    #toolbar-row1, #toolbar-row2 {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
 
-    .tool-label {
-      color: #8892b0;
-      font-size: 11px;
-      white-space: nowrap;
+    #toolbar-row2 {
+      justify-content: space-between;
     }
 
     .color-btn {
-      width: 30px;
-      height: 30px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
       border: 3px solid transparent;
       cursor: pointer;
@@ -55,17 +55,10 @@
       transform: scale(1.2);
     }
 
-    .sep {
-      width: 1px;
-      height: 24px;
-      background: #0f3460;
-      flex-shrink: 0;
-    }
-
     input[type=range] {
-      width: 80px;
+      flex: 1;
       accent-color: #e94560;
-      flex-shrink: 0;
+      min-width: 0;
     }
 
     .icon-btn {
@@ -73,10 +66,10 @@
       border: none;
       color: #ccd6f6;
       border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 16px;
+      padding: 8px 14px;
+      font-size: 18px;
       cursor: pointer;
-      flex-shrink: 0;
+      flex: 1;
       transition: background 0.15s;
     }
 
@@ -106,22 +99,22 @@
 <body>
 
 <div id="toolbar">
-  <span class="tool-label">Color</span>
-  <button class="color-btn active" style="background:#e94560" data-color="#e94560"></button>
-  <button class="color-btn" style="background:#64ffda" data-color="#64ffda"></button>
-  <button class="color-btn" style="background:#ccd6f6" data-color="#ccd6f6"></button>
-  <button class="color-btn" style="background:#f8c291" data-color="#f8c291"></button>
-  <button class="color-btn" style="background:#a29bfe" data-color="#a29bfe"></button>
-  <button class="color-btn" style="background:#fdcb6e" data-color="#fdcb6e"></button>
-  <div class="sep"></div>
-  <span class="tool-label">Size</span>
-  <input type="range" id="size-slider" min="2" max="40" value="6" />
-  <span id="size-display">6</span>
-  <div class="sep"></div>
-  <button class="icon-btn" id="eraser-btn" title="Eraser">◻</button>
-  <button class="icon-btn" id="undo-btn" title="Undo">↩</button>
-  <button class="icon-btn" id="clear-btn" title="Clear">🗑</button>
-  <button class="icon-btn" id="save-btn" title="Save">⬇</button>
+  <div id="toolbar-row1">
+    <button class="color-btn active" style="background:#e94560" data-color="#e94560"></button>
+    <button class="color-btn" style="background:#64ffda" data-color="#64ffda"></button>
+    <button class="color-btn" style="background:#ccd6f6" data-color="#ccd6f6"></button>
+    <button class="color-btn" style="background:#f8c291" data-color="#f8c291"></button>
+    <button class="color-btn" style="background:#a29bfe" data-color="#a29bfe"></button>
+    <button class="color-btn" style="background:#fdcb6e" data-color="#fdcb6e"></button>
+    <input type="range" id="size-slider" min="2" max="40" value="6" />
+    <span id="size-display">6</span>
+  </div>
+  <div id="toolbar-row2">
+    <button class="icon-btn" id="eraser-btn" title="Eraser">◻</button>
+    <button class="icon-btn" id="undo-btn" title="Undo">↩</button>
+    <button class="icon-btn" id="clear-btn" title="Clear">🗑</button>
+    <button class="icon-btn" id="save-btn" title="Save">⬇</button>
+  </div>
 </div>
 
 <div id="canvas-wrap">
