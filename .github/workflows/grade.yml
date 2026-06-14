@@ -1,0 +1,25 @@
+name: Grade my progress
+
+# Runs the checker automatically every time you push or open a pull request,
+# so you get the same ✅/❌ feedback in the cloud that you get locally.
+# The job goes GREEN once every lesson passes — that's your finish line. 🟢
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:   # lets you run it manually from the Actions tab
+
+jobs:
+  grade:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get your code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run the checker
+        run: python3 check.py
