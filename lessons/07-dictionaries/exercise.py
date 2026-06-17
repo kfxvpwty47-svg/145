@@ -7,14 +7,14 @@
 #   "name" -> the name argument, and "age" -> the age argument.
 # Example: make_person("Sam", 30) -> {"name": "Sam", "age": 30}
 def make_person(name, age):
-    pass
+    return {"name": name, "age": age}
 
 
 # TODO 2: Write get_price(menu, item) that looks up `item` in the `menu`
 # dictionary and RETURNS its price. If the item isn't on the menu, return 0.
 # Hint: use menu.get(item, 0) so a missing item doesn't crash.
 def get_price(menu, item):
-    pass
+    return menu.get(item, 0)
 
 
 # TODO 3: Write count_words(words) that takes a LIST of words and RETURNS a
@@ -23,6 +23,8 @@ def get_price(menu, item):
 def count_words(words):
     counts = {}
     # Hint: loop over words; counts[word] = counts.get(word, 0) + 1
+    for word in words:
+        counts[word] = counts.get(word, 0) + 1
     return counts
 
 

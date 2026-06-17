@@ -9,10 +9,10 @@
 #   - population     : the integer 700000   (no quotes, no commas)
 #   - temperature    : the float 21.5
 #   - is_capital     : the boolean True
-city = ""           # <-- "Oslo"
-population = 0       # <-- 700000
-temperature = 0.0   # <-- 21.5
-is_capital = False  # <-- True
+city = "Oslo"           # <-- "Oslo"
+population = 700000      # <-- 700000
+temperature = 21.5      # <-- 21.5
+is_capital = True       # <-- True
 
 
 # TODO 2: Finish this function. It receives `age_text` (a STRING like "30")
@@ -20,14 +20,14 @@ is_capital = False  # <-- True
 # Example: next_age("30")  should return  31
 def next_age(age_text):
     # Hint: first convert age_text to an int, then add 1, then return it.
-    return 0  # <-- change this
+    return int(age_text) + 1
 
 
 # TODO 3: Finish this function. It glues a first and last name into one
 # string with a single space between them.
 # Example: full_name("Ada", "Lovelace")  ->  "Ada Lovelace"
 def full_name(first, last):
-    return ""  # <-- change this
+    return first + " " + last
 
 
 # (Run-the-file demo — no need to edit.)

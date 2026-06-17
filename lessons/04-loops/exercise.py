@@ -8,6 +8,8 @@
 def sum_to(n):
     total = 0
     # Hint: loop with  for i in range(1, n + 1):  and add i to total each time.
+    for i in range(1, n + 1):
+        total += i
     return total
 
 
@@ -17,6 +19,9 @@ def count_vowels(text):
     count = 0
     # Hint: loop over each letter -> for letter in text:
     #       then check if letter is in the string "aeiou".
+    for letter in text:
+        if letter in "aeiou":
+            count += 1
     return count
 
 
@@ -25,6 +30,10 @@ def count_vowels(text):
 def countdown(n):
     result = []
     # Hint: a while loop works well here. result.append(x) adds x to the list.
+    current = n
+    while current >= 1:
+        result.append(current)
+        current -= 1
     return result
 
 
