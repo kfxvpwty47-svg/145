@@ -8,16 +8,17 @@
 
 # TODO 1: Print the exact text:  Hello, World
 # (Replace the line below. Keep the capital H and W, and the comma.)
-print("TODO: change me")
+print("Hello, World")
 
 
 # TODO 2: Create a variable called `favorite_language` and set it to the
 # string "Python". (Use quotes!)
-favorite_language = ""   # <-- put "Python" between the quotes
+favorite_language = "Python"   # <-- put "Python" between the quotes
 
 
 # TODO 3: Use print() to display your favorite_language variable.
 # Hint: print(favorite_language)  -- no quotes, because it's a variable name.
+print(favorite_language)
 
 
 
